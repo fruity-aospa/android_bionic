@@ -20,6 +20,7 @@ license {
 
 libc_common_flags = [
     "-D_LIBC=1",
+    "-O3",
     "-Wall",
     "-Wextra",
     "-Wunused",
@@ -66,6 +67,7 @@ bionic_cc_defaults {
         "-DUSE_SCUDO",
     ],
     asflags: libc_common_flags,
+    ldflags: ["-Wl,-O3"],
     conlyflags: ["-std=gnu99"],
     cppflags: [],
     include_dirs: [
@@ -1996,8 +1998,8 @@ cc_library_headers {
 // libstdc++.so and libstdc++.a.
 // ========================================================
 
-cc_library {
-    name: "libstdc++",
+cc_defaults {
+    name: "libstdc++_defaults",
     defaults: [
         "libc_defaults",
         "bug_24465209_workaround",
@@ -2042,6 +2044,17 @@ cc_library {
             version_script: ":libstdc++.x86_64.map",
         },
     },
+}
+
+cc_library {
+    name: "libstdc++",
+    defaults: ["libstdc++_defaults"],
+}
+
+cc_library_shared {
+    name: "libstdc++_vendor",
+    defaults: ["libstdc++_defaults"],
+    soc_specific: true,
 }
 
 genrule {
